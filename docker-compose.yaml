@@ -1,0 +1,10 @@
+services:
+  certiflow-db:
+    image: postgres:18
+    container_name: certiflow-db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: certiflow
+    ports:
+      - "5432:5432"
