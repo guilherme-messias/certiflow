@@ -10,6 +10,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 @Slf4j
 @Service
 public class CreateNewCourse {
@@ -21,10 +23,13 @@ public class CreateNewCourse {
 
     public CourseEntity execute(CreateNewCourseRequestDTO newCourse) {
         log.debug("Creating a new course");
-        log.debug("Searching for instructor with ID: {}", newCourse.instructorId());
-        InstructorEntity instructor = instructorRepository.findById(newCourse.instructorId())
+
+        UUID instructorId = UUID.fromString(newCourse.instructorId());
+        log.debug("Searching for instructor with ID: {}", instructorId);
+
+        InstructorEntity instructor = instructorRepository.findById(instructorId)
                 .orElseThrow(() -> {
-                    log.debug("Instructor with ID: {} not found", newCourse.instructorId());
+                    log.debug("Instructor with ID: {} not found", instructorId);
                     return new InstructorNotFoundException("Instructor not found");
                 });
 
