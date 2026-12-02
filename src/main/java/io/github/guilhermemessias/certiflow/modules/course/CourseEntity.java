@@ -2,7 +2,6 @@ package io.github.guilhermemessias.certiflow.modules.course;
 
 import io.github.guilhermemessias.certiflow.modules.Instructor.InstructorEntity;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
