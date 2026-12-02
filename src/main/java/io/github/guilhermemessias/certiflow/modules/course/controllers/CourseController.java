@@ -7,7 +7,6 @@ import io.github.guilhermemessias.certiflow.modules.course.dtos.response.FindCou
 import io.github.guilhermemessias.certiflow.modules.course.services.CreateNewCourse;
 import io.github.guilhermemessias.certiflow.modules.course.services.FindCourseByID;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
