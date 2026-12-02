@@ -6,6 +6,7 @@ import io.github.guilhermemessias.certiflow.modules.course.dtos.response.CreateN
 import io.github.guilhermemessias.certiflow.modules.course.dtos.response.FindCourseByIDResponseDTO;
 import io.github.guilhermemessias.certiflow.modules.course.services.CreateNewCourse;
 import io.github.guilhermemessias.certiflow.modules.course.services.FindCourseByID;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,9 +23,8 @@ public class CourseController {
     @Autowired
     private FindCourseByID findCourseByID;
 
-
     @PostMapping
-    public ResponseEntity<CreateNewCourseResponseDTO> createNewCourse(@RequestBody CreateNewCourseRequestDTO
+    public ResponseEntity<CreateNewCourseResponseDTO> createNewCourse(@Valid @RequestBody CreateNewCourseRequestDTO
                                                                                   createNewCourseRequestDTO) {
         CourseEntity course = createNewCourse.execute(createNewCourseRequestDTO);
 
@@ -43,7 +43,4 @@ public class CourseController {
                 course.getInstructor().getName(), course.getInstructor().getEmail(), course.getCreatedAt(),
                 course.getUpdatedAt()));
     }
-
-
-
 }
