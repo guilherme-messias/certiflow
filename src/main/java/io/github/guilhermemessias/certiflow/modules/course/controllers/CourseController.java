@@ -55,7 +55,7 @@ public class CourseController {
     @GetMapping()
     public ResponseEntity<Page<GetAllCoursesResponseDTO>> getAllCourses(@RequestParam(required = false) String name,
                                                                          @RequestParam(required = false) String category,
-                                                                         @PageableDefault(page=0, sort = "name") Pageable pageable) {
+                                                                         @PageableDefault(sort = "name") Pageable pageable) {
         Page<CourseEntity> courses = getAllCourses.execute(name, category, pageable);
         return ResponseEntity.ok().body(courses.map(course -> new GetAllCoursesResponseDTO(
                 course.getId(), course.getName(), course.getCategory(), course.getInstructor().getId(),
