@@ -1,0 +1,31 @@
+package io.github.guilhermemessias.certiflow.modules.course.specifications;
+
+import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import lombok.AllArgsConstructor;
+import org.springframework.data.jpa.domain.Specification;
+
+@AllArgsConstructor
+public class CourseSpecification implements Specification<CourseEntity> {
+    private String name;
+    private String category;
+
+    @Override
+    public Predicate toPredicate(Root<CourseEntity> root, CriteriaQuery<?> query, CriteriaBuilder criteriaBuilder) {
+        Predicate predicate = criteriaBuilder.conjunction();
+
+        if (name != null && !name.isBlank()) {
+            predicate = criteriaBuilder.and(predicate, criteriaBuilder.like(root.get("name"), "%" + name + "%"));
+        }
+
+        if (category != null && !category.isBlank()) {
+            predicate = criteriaBuilder.and(predicate, criteriaBuilder.equal(root.get("category"), category));
+        }
+
+        return predicate;
+    }
+
+}

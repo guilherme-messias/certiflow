@@ -5,6 +5,7 @@ import io.github.guilhermemessias.certiflow.modules.course.repositories.CourseRe
 import io.github.guilhermemessias.certiflow.modules.exceptions.CourseNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -15,6 +16,7 @@ public class FindCourseByID {
     @Autowired
     private CourseRepository courseRepository;
 
+    @EntityGraph(attributePaths = {"instructor"})
     public CourseEntity execute(UUID courseId) {
         log.debug("Searching for course with ID: {}", courseId);
         return courseRepository.findById(courseId)

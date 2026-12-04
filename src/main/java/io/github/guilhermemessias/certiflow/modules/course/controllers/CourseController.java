@@ -4,10 +4,15 @@ import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
 import io.github.guilhermemessias.certiflow.modules.course.dtos.request.CreateNewCourseRequestDTO;
 import io.github.guilhermemessias.certiflow.modules.course.dtos.response.CreateNewCourseResponseDTO;
 import io.github.guilhermemessias.certiflow.modules.course.dtos.response.FindCourseByIDResponseDTO;
+import io.github.guilhermemessias.certiflow.modules.course.dtos.response.GetAllCoursesResponseDTO;
 import io.github.guilhermemessias.certiflow.modules.course.services.CreateNewCourse;
 import io.github.guilhermemessias.certiflow.modules.course.services.FindCourseByID;
+import io.github.guilhermemessias.certiflow.modules.course.services.GetAllCourses;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,6 +27,9 @@ public class CourseController {
 
     @Autowired
     private FindCourseByID findCourseByID;
+
+    @Autowired
+    private GetAllCourses getAllCourses;
 
     @PostMapping
     public ResponseEntity<CreateNewCourseResponseDTO> createNewCourse(@Valid @RequestBody CreateNewCourseRequestDTO
@@ -42,5 +50,16 @@ public class CourseController {
                 course.getId(), course.getName(), course.getCategory(), course.getInstructor().getId(),
                 course.getInstructor().getName(), course.getInstructor().getEmail(), course.getCreatedAt(),
                 course.getUpdatedAt()));
+    }
+
+    @GetMapping()
+    public ResponseEntity<Page<GetAllCoursesResponseDTO>> getAllCourses(@RequestParam(required = false) String name,
+                                                                         @RequestParam(required = false) String category,
+                                                                         @PageableDefault(page=0, sort = "name") Pageable pageable) {
+        Page<CourseEntity> courses = getAllCourses.execute(name, category, pageable);
+        return ResponseEntity.ok().body(courses.map(course -> new GetAllCoursesResponseDTO(
+                course.getId(), course.getName(), course.getCategory(), course.getInstructor().getId(),
+                course.getInstructor().getName(), course.getInstructor().getEmail(), course.getCreatedAt(),
+                course.getUpdatedAt())));
     }
 }
