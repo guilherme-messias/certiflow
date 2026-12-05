@@ -64,9 +64,7 @@ class PatchCourseMetadataTest {
         UUID courseId = UUID.randomUUID();
         PatchCourseMetadataRequestDTO requestDTO = new PatchCourseMetadataRequestDTO("Novo Nome", "Nova Categoria", null);
 
-        assertThrows(RuntimeException.class, () -> {
-            patchCourseMetadata.execute(requestDTO, courseId);
-        });
+        assertThrows(RuntimeException.class, () -> patchCourseMetadata.execute(requestDTO, courseId));
     }
 
     @Test
@@ -81,9 +79,7 @@ class PatchCourseMetadataTest {
         when(courseRepository.findById(courseId)).thenReturn(Optional.of(courseEntity));
         when(instructorRepository.findById(instructorId)).thenReturn(Optional.empty());
 
-        assertThrows(RuntimeException.class, () -> {
-            patchCourseMetadata.execute(requestDTO, courseId);
-        });
+        assertThrows(RuntimeException.class, () -> patchCourseMetadata.execute(requestDTO, courseId));
     }
 
 

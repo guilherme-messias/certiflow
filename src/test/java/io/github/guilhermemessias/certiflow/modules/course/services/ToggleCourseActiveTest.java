@@ -1,7 +1,6 @@
 package io.github.guilhermemessias.certiflow.modules.course.services;
 
 import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
-import io.github.guilhermemessias.certiflow.modules.course.dtos.request.PatchCourseMetadataRequestDTO;
 import io.github.guilhermemessias.certiflow.modules.course.dtos.request.ToggleCourseActiveRequestDTO;
 import io.github.guilhermemessias.certiflow.modules.course.repositories.CourseRepository;
 import org.junit.jupiter.api.Test;
