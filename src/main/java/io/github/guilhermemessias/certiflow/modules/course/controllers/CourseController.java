@@ -2,12 +2,10 @@ package io.github.guilhermemessias.certiflow.modules.course.controllers;
 
 import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
 import io.github.guilhermemessias.certiflow.modules.course.dtos.request.CreateNewCourseRequestDTO;
-import io.github.guilhermemessias.certiflow.modules.course.dtos.response.CreateNewCourseResponseDTO;
-import io.github.guilhermemessias.certiflow.modules.course.dtos.response.FindCourseByIDResponseDTO;
-import io.github.guilhermemessias.certiflow.modules.course.dtos.response.GetAllCoursesResponseDTO;
-import io.github.guilhermemessias.certiflow.modules.course.services.CreateNewCourse;
-import io.github.guilhermemessias.certiflow.modules.course.services.FindCourseByID;
-import io.github.guilhermemessias.certiflow.modules.course.services.GetAllCourses;
+import io.github.guilhermemessias.certiflow.modules.course.dtos.request.PatchCourseMetadataRequestDTO;
+import io.github.guilhermemessias.certiflow.modules.course.dtos.request.ToggleCourseActiveRequestDTO;
+import io.github.guilhermemessias.certiflow.modules.course.dtos.response.*;
+import io.github.guilhermemessias.certiflow.modules.course.services.*;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -30,6 +28,12 @@ public class CourseController {
 
     @Autowired
     private GetAllCourses getAllCourses;
+
+    @Autowired
+    private PatchCourseMetadata patchCourseMetadata;
+
+    @Autowired
+    private ToggleCourseActive toggleCourseActive;
 
     @PostMapping
     public ResponseEntity<CreateNewCourseResponseDTO> createNewCourse(@Valid @RequestBody CreateNewCourseRequestDTO
@@ -61,5 +65,25 @@ public class CourseController {
                 course.getId(), course.getName(), course.getCategory(), course.getInstructor().getId(),
                 course.getInstructor().getName(), course.getInstructor().getEmail(), course.getCreatedAt(),
                 course.getUpdatedAt())));
+    }
+
+    @PatchMapping("/{id}/active")
+    public ResponseEntity<ToggleCourseActiveResponseDTO> toggleCourseActive(@PathVariable UUID id,
+                                                                            @Valid @RequestBody ToggleCourseActiveRequestDTO toggleCourseActiveRequestDTO) {
+        CourseEntity course = toggleCourseActive.execute(toggleCourseActiveRequestDTO, id);
+        return ResponseEntity.ok(new ToggleCourseActiveResponseDTO(
+                course.getId(), course.getName(), course.getCategory(), course.getInstructor().getId(),
+                course.getInstructor().getName(), course.getInstructor().getEmail(), course.getCreatedAt(),
+                course.getUpdatedAt()));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<PatchCourseMetadataResponseDTO> patchCourseMetadata(@PathVariable UUID id,
+                                                                              @Valid @RequestBody PatchCourseMetadataRequestDTO patchCourseMetadataRequestDTO) {
+        CourseEntity course = patchCourseMetadata.execute(patchCourseMetadataRequestDTO, id);
+        return ResponseEntity.ok(new PatchCourseMetadataResponseDTO(
+                course.getId(), course.getName(), course.getCategory(), course.getInstructor().getId(),
+                course.getInstructor().getName(), course.getInstructor().getEmail(), course.getCreatedAt(),
+                course.getUpdatedAt()));
     }
 }
