@@ -27,6 +27,11 @@ public class SecurityConfig {
                 );
         return http
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests(req -> {
+                    req.requestMatchers("/auth/login").permitAll();
+                    req.requestMatchers("/auth/register").permitAll();
+                    req.anyRequest().authenticated();
+                }).addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
