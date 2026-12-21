@@ -10,6 +10,7 @@ import io.github.guilhermemessias.certiflow.modules.user.repository.UserReposito
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -32,14 +33,14 @@ public class AuthenticateUser {
         log.debug("Authenticating user with email: {}", authenticateUserRequestDTO.email());
 
         UserEntity userEntity = userRepository.findByEmail(authenticateUserRequestDTO.email()).stream().findFirst().orElseThrow(
-                () -> new UserNotFoundException("User not found")
+                () -> new AccessDeniedException("User or password is incorrect")
         );
 
         boolean isPasswordValid = passwordEncoder.matches(authenticateUserRequestDTO.password(), userEntity.getPassword());
 
         if (!isPasswordValid) {
             log.debug("Invalid password for user with email: {}", authenticateUserRequestDTO.email());
-            throw new UserNotFoundException("Invalid credentials");
+            throw new AccessDeniedException("User or password is incorrect");
         }
 
         Algorithm algorithm = Algorithm.HMAC256(jwtSecret);

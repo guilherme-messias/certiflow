@@ -6,6 +6,7 @@ import io.github.guilhermemessias.certiflow.modules.course.repositories.CourseRe
 import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
@@ -36,6 +37,6 @@ public class CourseSecurity {
             return user.getId();
         }
 
-        throw new IllegalArgumentException("Principal is not of type UserEntity");
+        throw new AuthenticationException("Principal is not of type UserEntity") {};
     }
 }
