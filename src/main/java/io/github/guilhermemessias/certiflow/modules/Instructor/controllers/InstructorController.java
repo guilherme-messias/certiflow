@@ -1,44 +1,31 @@
 package io.github.guilhermemessias.certiflow.modules.Instructor.controllers;
 
-import io.github.guilhermemessias.certiflow.modules.Instructor.InstructorEntity;
-import io.github.guilhermemessias.certiflow.modules.Instructor.dtos.request.CreateNewInstructorRequestDTO;
-import io.github.guilhermemessias.certiflow.modules.Instructor.dtos.response.CreateNewInstructorResponseDTO;
-import io.github.guilhermemessias.certiflow.modules.Instructor.dtos.response.FindInstructorByIDResponseDTO;
-import io.github.guilhermemessias.certiflow.modules.Instructor.services.CreateNewInstructor;
-import io.github.guilhermemessias.certiflow.modules.Instructor.services.FindInstructorByID;
+import io.github.guilhermemessias.certiflow.modules.Instructor.dtos.request.PromoteUserToInstructorRequestDTO;
+import io.github.guilhermemessias.certiflow.modules.Instructor.dtos.response.PromoteUserToInstructorResponseDTO;
+import io.github.guilhermemessias.certiflow.modules.Instructor.services.PromoteUserToInstructor;
+import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.net.URI;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/instrutores")
+@PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_INSTRUCTOR')")
+@SecurityRequirement(name = "bearer-key")
 public class InstructorController {
     @Autowired
-    private CreateNewInstructor createNewInstructor;
+    private PromoteUserToInstructor promoteUserToInstructor;
 
-    @Autowired
-    private FindInstructorByID findInstructorByID;
-
-    @PostMapping
-    public ResponseEntity<CreateNewInstructorResponseDTO> createNewInstructor(@Valid @RequestBody CreateNewInstructorRequestDTO
-                                                                                      createNewInstructorRequestDTO) {
-        InstructorEntity instructor = createNewInstructor.execute(createNewInstructorRequestDTO);
-
-        return ResponseEntity.created(URI.create("/instrutores/" + instructor.getId())).body(new CreateNewInstructorResponseDTO(
-                instructor.getId(), instructor.getName(), instructor.getEmail(), instructor.getCreatedAt(),
-                instructor.getUpdatedAt()));
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<FindInstructorByIDResponseDTO> findInstructorById(@PathVariable UUID id) {
-        InstructorEntity instructor = findInstructorByID.execute(id);
-
-        return ResponseEntity.ok(new FindInstructorByIDResponseDTO(
-                instructor.getId(), instructor.getName(), instructor.getEmail(), instructor.getCreatedAt(),
-                instructor.getUpdatedAt()));
+    @PostMapping("/promover")
+    public PromoteUserToInstructorResponseDTO promoteUserToInstructor(@Valid PromoteUserToInstructorRequestDTO promoteUserToInstructorRequestDTO) {
+        UserEntity user = promoteUserToInstructor.execute(UUID.fromString(promoteUserToInstructorRequestDTO.userId()));
+        return new PromoteUserToInstructorResponseDTO(user.getId(), user.getName(), user.getEmail(), user.getRole(),
+                user.getCreatedAt(), user.getUpdatedAt());
     }
 }
