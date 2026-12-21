@@ -13,10 +13,15 @@ import org.springframework.data.jpa.domain.Specification;
 public class CourseSpecification implements Specification<CourseEntity> {
     private String name;
     private String category;
+    private Boolean canAccessAllCourses;
 
     @Override
     public Predicate toPredicate(@NonNull Root<CourseEntity> root, @NonNull CriteriaQuery<?> query, @NonNull CriteriaBuilder criteriaBuilder) {
         Predicate predicate = criteriaBuilder.conjunction();
+
+        if (!canAccessAllCourses) {
+            predicate = criteriaBuilder.and(predicate, criteriaBuilder.isTrue(root.get("active")));
+        }
 
         if (name != null && !name.isBlank()) {
             predicate = criteriaBuilder.and(predicate, criteriaBuilder.like(root.get("name"), "%" + name + "%"));
@@ -28,5 +33,4 @@ public class CourseSpecification implements Specification<CourseEntity> {
 
         return predicate;
     }
-
 }
