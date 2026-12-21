@@ -1,6 +1,5 @@
 package io.github.guilhermemessias.certiflow.modules.Instructor.dtos.response;
 
-import io.github.guilhermemessias.certiflow.modules.user.enums.Provider;
 import io.github.guilhermemessias.certiflow.modules.user.enums.Role;
 
 import java.time.LocalDateTime;
