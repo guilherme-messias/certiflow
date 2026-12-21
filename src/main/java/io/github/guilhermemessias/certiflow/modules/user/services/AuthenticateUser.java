@@ -2,7 +2,6 @@ package io.github.guilhermemessias.certiflow.modules.user.services;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
-import io.github.guilhermemessias.certiflow.exceptions.UserNotFoundException;
 import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
 import io.github.guilhermemessias.certiflow.modules.user.dtos.request.AuthenticateUserRequestDTO;
 import io.github.guilhermemessias.certiflow.modules.user.dtos.response.AuthenticateUserResponseDTO;
