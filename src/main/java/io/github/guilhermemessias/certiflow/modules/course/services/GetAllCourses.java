@@ -16,7 +16,12 @@ public class GetAllCourses {
 
     @EntityGraph(attributePaths = {"instructor"})
     public Page<CourseEntity> execute(String name, String category, Pageable pageable) {
-        CourseSpecification specification = new CourseSpecification(name, category);
+        // metodo recupera user e confirma role dele
+        // com base na role, ele filtra os cursos que o user pode ver
+
+        Boolean canAccessAllCourses = true; // Simulação de verificação de permissão do usuário
+
+        CourseSpecification specification = new CourseSpecification(name, category, canAccessAllCourses);
         return courseRepository.findAll(specification, pageable);
     }
 }

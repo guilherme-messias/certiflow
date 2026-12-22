@@ -1,11 +1,10 @@
 package io.github.guilhermemessias.certiflow.modules.course.controllers;
 
-import io.github.guilhermemessias.certiflow.modules.Instructor.InstructorEntity;
 import io.github.guilhermemessias.certiflow.modules.Instructor.repositories.InstructorRepository;
 import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
 import io.github.guilhermemessias.certiflow.modules.course.services.CreateNewCourse;
 import io.github.guilhermemessias.certiflow.modules.course.services.FindCourseByID;
-import io.github.guilhermemessias.certiflow.modules.exceptions.InstructorNotFoundException;
+import io.github.guilhermemessias.certiflow.exceptions.InstructorNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;

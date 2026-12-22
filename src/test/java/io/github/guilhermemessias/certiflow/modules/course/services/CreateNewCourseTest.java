@@ -1,11 +1,10 @@
 package io.github.guilhermemessias.certiflow.modules.course.services;
 
-import io.github.guilhermemessias.certiflow.modules.Instructor.InstructorEntity;
 import io.github.guilhermemessias.certiflow.modules.Instructor.repositories.InstructorRepository;
 import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
 import io.github.guilhermemessias.certiflow.modules.course.dtos.request.CreateNewCourseRequestDTO;
 import io.github.guilhermemessias.certiflow.modules.course.repositories.CourseRepository;
-import io.github.guilhermemessias.certiflow.modules.exceptions.InstructorNotFoundException;
+import io.github.guilhermemessias.certiflow.exceptions.InstructorNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

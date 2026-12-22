@@ -2,7 +2,7 @@ package io.github.guilhermemessias.certiflow.modules.course.services;
 
 import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
 import io.github.guilhermemessias.certiflow.modules.course.repositories.CourseRepository;
-import io.github.guilhermemessias.certiflow.modules.exceptions.CourseNotFoundException;
+import io.github.guilhermemessias.certiflow.exceptions.CourseNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.repository.EntityGraph;

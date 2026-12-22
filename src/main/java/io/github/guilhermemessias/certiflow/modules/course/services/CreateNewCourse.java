@@ -1,11 +1,13 @@
 package io.github.guilhermemessias.certiflow.modules.course.services;
 
-import io.github.guilhermemessias.certiflow.modules.Instructor.InstructorEntity;
-import io.github.guilhermemessias.certiflow.modules.Instructor.repositories.InstructorRepository;
+
+import io.github.guilhermemessias.certiflow.exceptions.InstructorNotFoundException;
 import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
 import io.github.guilhermemessias.certiflow.modules.course.dtos.request.CreateNewCourseRequestDTO;
 import io.github.guilhermemessias.certiflow.modules.course.repositories.CourseRepository;
-import io.github.guilhermemessias.certiflow.modules.exceptions.InstructorNotFoundException;
+import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
+import io.github.guilhermemessias.certiflow.modules.user.enums.Role;
+import io.github.guilhermemessias.certiflow.modules.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,19 +21,23 @@ public class CreateNewCourse {
     private CourseRepository courseRepository;
 
     @Autowired
-    private InstructorRepository instructorRepository;
+    private UserRepository userRepository;
 
     public CourseEntity execute(CreateNewCourseRequestDTO newCourse) {
         log.debug("Creating a new course");
 
-        UUID instructorId = UUID.fromString(newCourse.instructorId());
-        log.debug("Searching for instructor with ID: {}", instructorId);
+        log.debug("Searching for instructor with ID: {}", newCourse.instructorId());
 
-        InstructorEntity instructor = instructorRepository.findById(instructorId)
+        UserEntity instructor = userRepository.findById(UUID.fromString(newCourse.instructorId()))
                 .orElseThrow(() -> {
-                    log.debug("Instructor with ID: {} not found", instructorId);
+                    log.debug("Instructor with ID: {} not found", newCourse.instructorId());
                     return new InstructorNotFoundException("Instructor not found");
                 });
+
+        if (instructor.getRole() != Role.ROLE_INSTRUCTOR) {
+            log.debug("User with ID: {} is not an instructor", newCourse.instructorId());
+            throw new InstructorNotFoundException("User is not an instructor");
+        }
 
         log.debug("Instructor found, creating the course");
 

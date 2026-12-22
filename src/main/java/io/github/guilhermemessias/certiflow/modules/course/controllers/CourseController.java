@@ -6,12 +6,14 @@ import io.github.guilhermemessias.certiflow.modules.course.dtos.request.PatchCou
 import io.github.guilhermemessias.certiflow.modules.course.dtos.request.ToggleCourseActiveRequestDTO;
 import io.github.guilhermemessias.certiflow.modules.course.dtos.response.*;
 import io.github.guilhermemessias.certiflow.modules.course.services.*;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -19,6 +21,8 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/cursos")
+@PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_INSTRUCTOR')")
+@SecurityRequirement(name = "bearer-key")
 public class CourseController {
     @Autowired
     private CreateNewCourse createNewCourse;

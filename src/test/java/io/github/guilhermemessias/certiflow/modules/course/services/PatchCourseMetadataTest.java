@@ -1,6 +1,5 @@
 package io.github.guilhermemessias.certiflow.modules.course.services;
 
-import io.github.guilhermemessias.certiflow.modules.Instructor.InstructorEntity;
 import io.github.guilhermemessias.certiflow.modules.Instructor.repositories.InstructorRepository;
 import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
 import io.github.guilhermemessias.certiflow.modules.course.dtos.request.PatchCourseMetadataRequestDTO;

@@ -1,6 +1,6 @@
 package io.github.guilhermemessias.certiflow.modules.course;
 
-import io.github.guilhermemessias.certiflow.modules.Instructor.InstructorEntity;
+import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -30,7 +30,7 @@ public class CourseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "instructor_id", nullable = false)
-    private InstructorEntity instructor;
+    private UserEntity instructor;
 
     @CreationTimestamp
     private LocalDateTime createdAt;
