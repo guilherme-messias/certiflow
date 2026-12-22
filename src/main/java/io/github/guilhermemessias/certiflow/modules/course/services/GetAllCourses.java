@@ -18,9 +18,11 @@ public class GetAllCourses {
 
     @EntityGraph(attributePaths = {"instructor"})
     public Page<CourseEntity> execute(String name, String category, Pageable pageable, UserEntity authenticatedUser) {
-        Boolean canAccessAllCourses;
+        boolean canAccessAllCourses;
 
-        canAccessAllCourses = authenticatedUser != null && authenticatedUser.getRole() != Role.ROLE_STUDENT;
+        canAccessAllCourses = authenticatedUser != null
+                && authenticatedUser.getRole() != null
+                && authenticatedUser.getRole() != Role.ROLE_STUDENT;
 
         CourseSpecification specification = new CourseSpecification(name, category, canAccessAllCourses);
         return courseRepository.findAll(specification, pageable);
