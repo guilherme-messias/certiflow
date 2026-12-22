@@ -1,10 +1,11 @@
 package io.github.guilhermemessias.certiflow.modules.course.controllers;
 
-import io.github.guilhermemessias.certiflow.modules.Instructor.repositories.InstructorRepository;
 import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
 import io.github.guilhermemessias.certiflow.modules.course.services.CreateNewCourse;
 import io.github.guilhermemessias.certiflow.modules.course.services.FindCourseByID;
 import io.github.guilhermemessias.certiflow.exceptions.InstructorNotFoundException;
+import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
+import io.github.guilhermemessias.certiflow.modules.user.enums.Role;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -31,13 +32,13 @@ class CourseControllerTest {
     @MockitoBean
     private FindCourseByID findCourseByID;
 
-    @MockitoBean
-    private InstructorRepository instructorRepository;
-
     @Test
     void shouldCreateCourseWhenTheDataIsCorrect() throws Exception {
-        InstructorEntity instructor = new InstructorEntity();
+        UserEntity instructor = new UserEntity();
         instructor.setId(UUID.randomUUID());
+        instructor.setName("Instructor");
+        instructor.setEmail("instructor@example.com");
+        instructor.setRole(Role.ROLE_INSTRUCTOR);
 
         CourseEntity course = new CourseEntity();
         course.setId(UUID.randomUUID());
@@ -45,7 +46,6 @@ class CourseControllerTest {
 
         String request = "{\"name\":\"Java\",\"category\":\"Programming\",\"instructorId\":\"" + instructor.getId() + "\"}";
 
-        when(instructorRepository.findById(any())).thenReturn(Optional.of(instructor));
         when(createNewCourse.execute(any())).thenReturn(course);
 
         mockMvc.perform(post("/cursos")

@@ -1,9 +1,12 @@
 package io.github.guilhermemessias.certiflow.modules.course.services;
 
-import io.github.guilhermemessias.certiflow.modules.Instructor.repositories.InstructorRepository;
 import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
 import io.github.guilhermemessias.certiflow.modules.course.dtos.request.PatchCourseMetadataRequestDTO;
 import io.github.guilhermemessias.certiflow.modules.course.repositories.CourseRepository;
+import io.github.guilhermemessias.certiflow.exceptions.InstructorNotFoundException;
+import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
+import io.github.guilhermemessias.certiflow.modules.user.enums.Role;
+import io.github.guilhermemessias.certiflow.modules.user.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -16,6 +19,8 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 
 @ExtendWith(MockitoExtension.class)
 class PatchCourseMetadataTest {
@@ -23,7 +28,7 @@ class PatchCourseMetadataTest {
     private CourseRepository courseRepository;
 
     @Mock
-    private InstructorRepository instructorRepository;
+    private UserRepository userRepository;
 
     @InjectMocks
     private PatchCourseMetadata patchCourseMetadata;
@@ -50,9 +55,12 @@ class PatchCourseMetadataTest {
 
         UUID instructorId = UUID.randomUUID();
         PatchCourseMetadataRequestDTO requestDTO = new PatchCourseMetadataRequestDTO("Novo Nome", "Nova Categoria", instructorId.toString());
+        UserEntity instructor = new UserEntity();
+        instructor.setId(instructorId);
+        instructor.setRole(Role.ROLE_INSTRUCTOR);
 
         when(courseRepository.findById(courseId)).thenReturn(Optional.of(courseEntity));
-        when(instructorRepository.findById(instructorId)).thenReturn(Optional.of(new InstructorEntity()));
+        when(userRepository.findById(instructorId)).thenReturn(Optional.of(instructor));
         when(courseRepository.save(any())).thenReturn(courseEntity);
 
         assertEquals(CourseEntity.class, patchCourseMetadata.execute(requestDTO, courseId).getClass());
@@ -76,11 +84,28 @@ class PatchCourseMetadataTest {
         PatchCourseMetadataRequestDTO requestDTO = new PatchCourseMetadataRequestDTO("Novo Nome", "Nova Categoria", instructorId.toString());
 
         when(courseRepository.findById(courseId)).thenReturn(Optional.of(courseEntity));
-        when(instructorRepository.findById(instructorId)).thenReturn(Optional.empty());
+        when(userRepository.findById(instructorId)).thenReturn(Optional.empty());
 
-        assertThrows(RuntimeException.class, () -> patchCourseMetadata.execute(requestDTO, courseId));
+        assertThrows(InstructorNotFoundException.class, () -> patchCourseMetadata.execute(requestDTO, courseId));
     }
+    
+    @Test
+    void shouldReturnInstructorNotFoundExceptionWhenUserIsNotInstructor() {
+        CourseEntity courseEntity = new CourseEntity();
+        UUID courseId = UUID.randomUUID();
+        courseEntity.setId(courseId);
 
+        UUID instructorId = UUID.randomUUID();
+        PatchCourseMetadataRequestDTO requestDTO = new PatchCourseMetadataRequestDTO("Novo Nome", "Nova Categoria", instructorId.toString());
+        UserEntity user = new UserEntity();
+        user.setId(instructorId);
+        user.setRole(Role.ROLE_STUDENT);
 
+        when(courseRepository.findById(courseId)).thenReturn(Optional.of(courseEntity));
+        when(userRepository.findById(instructorId)).thenReturn(Optional.of(user));
+
+        assertThrows(InstructorNotFoundException.class, () -> patchCourseMetadata.execute(requestDTO, courseId));
+        verify(courseRepository, never()).save(any());
+    }
 
 }
