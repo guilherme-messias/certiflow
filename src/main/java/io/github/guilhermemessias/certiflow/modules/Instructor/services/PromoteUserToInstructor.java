@@ -1,6 +1,7 @@
 package io.github.guilhermemessias.certiflow.modules.Instructor.services;
 
 import io.github.guilhermemessias.certiflow.exceptions.UserNotFoundException;
+import io.github.guilhermemessias.certiflow.modules.Instructor.dtos.request.PromoteUserToInstructorRequestDTO;
 import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
 import io.github.guilhermemessias.certiflow.modules.user.enums.Role;
 import io.github.guilhermemessias.certiflow.modules.user.repository.UserRepository;
@@ -16,7 +17,9 @@ public class PromoteUserToInstructor {
     @Autowired
     private UserRepository userRepository;
 
-    public UserEntity execute(UUID userId) {
+    public UserEntity execute(PromoteUserToInstructorRequestDTO promoteUserToInstructorRequestDTO) {
+        UUID userId = UUID.fromString(promoteUserToInstructorRequestDTO.userId());
+
         log.debug("Promoting user with ID: {} to instructor", userId);
 
         log.debug("Searching for user with ID: {}", userId);
