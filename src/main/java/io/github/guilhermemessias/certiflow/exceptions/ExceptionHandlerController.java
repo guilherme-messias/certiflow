@@ -42,10 +42,31 @@ public class ExceptionHandlerController {
         return problem;
     }
 
+    @ExceptionHandler(EnrollmentNotFoundException.class)
+    public ProblemDetail handleEnrollmentNotFoundException(EnrollmentNotFoundException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Enrollment Not Found");
+        return problem;
+    }
+
     @ExceptionHandler(InstructorNotFoundException.class)
     public ProblemDetail handleInstructorNotFoundException(InstructorNotFoundException ex){
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problem.setTitle("Instructor Not Found");
+        return problem;
+    }
+
+    @ExceptionHandler(CourseInactiveException.class)
+    public ProblemDetail handleCourseInactiveException(CourseInactiveException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Course Inactive");
+        return problem;
+    }
+
+    @ExceptionHandler(AlreadyEnrolledException.class)
+    public ProblemDetail handleAlreadyEnrolledException(AlreadyEnrolledException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Already Enrolled");
         return problem;
     }
 
