@@ -3,6 +3,8 @@ package io.github.guilhermemessias.certiflow.modules.course.services;
 import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
 import io.github.guilhermemessias.certiflow.modules.course.repositories.CourseRepository;
 import io.github.guilhermemessias.certiflow.modules.course.specifications.CourseSpecification;
+import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
+import io.github.guilhermemessias.certiflow.modules.user.enums.Role;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Path;
@@ -41,8 +43,8 @@ class GetAllCoursesTest {
         Page<CourseEntity> courses = new PageImpl<>(List.of(new CourseEntity()), pageable, 1);
         when(courseRepository.findAll(any(CourseSpecification.class), eq(pageable))).thenReturn(courses);
 
-        assertSame(courses, getAllCourses.execute(null, null, pageable));
-        assertFilters(pageable, null, null);
+        assertSame(courses, getAllCourses.execute(null, null, pageable, null));
+        assertFilters(pageable, null, null, false);
     }
 
     @Test
@@ -51,7 +53,7 @@ class GetAllCoursesTest {
         Page<CourseEntity> courses = new PageImpl<>(List.of(new CourseEntity()), pageable, 3);
         when(courseRepository.findAll(any(CourseSpecification.class), eq(pageable))).thenReturn(courses);
 
-        Page<CourseEntity> result = getAllCourses.execute(null, null, pageable);
+        Page<CourseEntity> result = getAllCourses.execute(null, null, pageable, null);
 
         assertSame(courses, result);
         assertEquals(1, result.getNumber());
@@ -67,7 +69,7 @@ class GetAllCoursesTest {
         Page<CourseEntity> courses = Page.empty(pageable);
         when(courseRepository.findAll(any(CourseSpecification.class), eq(pageable))).thenReturn(courses);
 
-        assertSame(courses, getAllCourses.execute(null, null, pageable));
+        assertSame(courses, getAllCourses.execute(null, null, pageable, null));
         verify(courseRepository).findAll(any(CourseSpecification.class), eq(pageable));
     }
 
@@ -77,8 +79,8 @@ class GetAllCoursesTest {
         Page<CourseEntity> courses = Page.empty(pageable);
         when(courseRepository.findAll(any(CourseSpecification.class), eq(pageable))).thenReturn(courses);
 
-        assertSame(courses, getAllCourses.execute("Java", null, pageable));
-        assertFilters(pageable, "Java", null);
+        assertSame(courses, getAllCourses.execute("Java", null, pageable, null));
+        assertFilters(pageable, "Java", null, false);
     }
 
     @Test
@@ -87,8 +89,8 @@ class GetAllCoursesTest {
         Page<CourseEntity> courses = Page.empty(pageable);
         when(courseRepository.findAll(any(CourseSpecification.class), eq(pageable))).thenReturn(courses);
 
-        assertSame(courses, getAllCourses.execute(null, "Programming", pageable));
-        assertFilters(pageable, null, "Programming");
+        assertSame(courses, getAllCourses.execute(null, "Programming", pageable, null));
+        assertFilters(pageable, null, "Programming", false);
     }
 
     @Test
@@ -97,11 +99,35 @@ class GetAllCoursesTest {
         Page<CourseEntity> courses = Page.empty(pageable);
         when(courseRepository.findAll(any(CourseSpecification.class), eq(pageable))).thenReturn(courses);
 
-        assertSame(courses, getAllCourses.execute("Java", "Programming", pageable));
-        assertFilters(pageable, "Java", "Programming");
+        assertSame(courses, getAllCourses.execute("Java", "Programming", pageable, null));
+        assertFilters(pageable, "Java", "Programming", false);
     }
 
-    private void assertFilters(Pageable pageable, String name, String category) {
+    @Test
+    void shouldOnlyShowActiveCoursesToStudents() {
+        Pageable pageable = PageRequest.of(0, 10);
+        UserEntity student = new UserEntity();
+        student.setRole(Role.ROLE_STUDENT);
+        Page<CourseEntity> courses = Page.empty(pageable);
+        when(courseRepository.findAll(any(CourseSpecification.class), eq(pageable))).thenReturn(courses);
+
+        assertSame(courses, getAllCourses.execute(null, null, pageable, student));
+        assertFilters(pageable, null, null, false);
+    }
+
+    @Test
+    void shouldShowInactiveCoursesToInstructors() {
+        Pageable pageable = PageRequest.of(0, 10);
+        UserEntity instructor = new UserEntity();
+        instructor.setRole(Role.ROLE_INSTRUCTOR);
+        Page<CourseEntity> courses = Page.empty(pageable);
+        when(courseRepository.findAll(any(CourseSpecification.class), eq(pageable))).thenReturn(courses);
+
+        assertSame(courses, getAllCourses.execute(null, null, pageable, instructor));
+        assertFilters(pageable, null, null, true);
+    }
+
+    private void assertFilters(Pageable pageable, String name, String category, boolean canAccessAllCourses) {
         ArgumentCaptor<CourseSpecification> specification = ArgumentCaptor.forClass(CourseSpecification.class);
         verify(courseRepository).findAll(specification.capture(), eq(pageable));
 
@@ -111,6 +137,17 @@ class GetAllCoursesTest {
         CriteriaBuilder builder = mock(CriteriaBuilder.class);
         Predicate current = mock(Predicate.class);
         when(builder.conjunction()).thenReturn(current);
+
+        if (!canAccessAllCourses) {
+            @SuppressWarnings("unchecked")
+            Path<Boolean> activePath = mock(Path.class);
+            Predicate activePredicate = mock(Predicate.class);
+            Predicate combined = mock(Predicate.class);
+            when(root.<Boolean>get("active")).thenReturn(activePath);
+            when(builder.isTrue(activePath)).thenReturn(activePredicate);
+            when(builder.and(current, activePredicate)).thenReturn(combined);
+            current = combined;
+        }
 
         if (name != null) {
             @SuppressWarnings("unchecked")
@@ -136,6 +173,9 @@ class GetAllCoursesTest {
 
         assertSame(current, specification.getValue().toPredicate(root, query, builder));
         verify(builder).conjunction();
+        if (!canAccessAllCourses) {
+            verify(root).get("active");
+        }
         if (name != null) {
             verify(root).get("name");
         }

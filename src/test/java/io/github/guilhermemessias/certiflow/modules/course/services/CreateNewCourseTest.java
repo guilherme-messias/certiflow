@@ -41,10 +41,15 @@ class CreateNewCourseTest {
         instructor.setId(UUID.fromString(request.instructorId()));
         instructor.setRole(Role.ROLE_INSTRUCTOR);
 
-        when(userRepository.findById(any())).thenReturn(Optional.of(instructor));
-        when(courseRepository.save(any())).thenReturn(new CourseEntity());
+        when(userRepository.findById(instructor.getId())).thenReturn(Optional.of(instructor));
+        when(courseRepository.save(any(CourseEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        assertEquals(CourseEntity.class, createNewCourse.execute(request).getClass());
+        CourseEntity course = createNewCourse.execute(request);
+        assertEquals(request.name(), course.getName());
+        assertEquals(request.category(), course.getCategory());
+        assertSame(instructor, course.getInstructor());
+        assertTrue(course.isActive());
+        verify(courseRepository).save(course);
     }
 
     @Test

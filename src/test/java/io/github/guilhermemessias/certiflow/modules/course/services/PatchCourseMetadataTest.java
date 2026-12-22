@@ -3,6 +3,7 @@ package io.github.guilhermemessias.certiflow.modules.course.services;
 import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
 import io.github.guilhermemessias.certiflow.modules.course.dtos.request.PatchCourseMetadataRequestDTO;
 import io.github.guilhermemessias.certiflow.modules.course.repositories.CourseRepository;
+import io.github.guilhermemessias.certiflow.exceptions.CourseNotFoundException;
 import io.github.guilhermemessias.certiflow.exceptions.InstructorNotFoundException;
 import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
 import io.github.guilhermemessias.certiflow.modules.user.enums.Role;
@@ -38,13 +39,21 @@ class PatchCourseMetadataTest {
         CourseEntity courseEntity = new CourseEntity();
         UUID courseId = UUID.randomUUID();
         courseEntity.setId(courseId);
+        UserEntity instructor = new UserEntity();
+        courseEntity.setInstructor(instructor);
 
-        PatchCourseMetadataRequestDTO requestDTO = new PatchCourseMetadataRequestDTO("Novo Nome", "Nova Categoria", null);
+        PatchCourseMetadataRequestDTO requestDTO = new PatchCourseMetadataRequestDTO("Novo Nome", null, null);
+        courseEntity.setCategory("Categoria original");
 
         when(courseRepository.findById(courseId)).thenReturn(Optional.of(courseEntity));
         when(courseRepository.save(any())).thenReturn(courseEntity);
 
-        assertEquals(CourseEntity.class, patchCourseMetadata.execute(requestDTO, courseId).getClass());
+        assertSame(courseEntity, patchCourseMetadata.execute(requestDTO, courseId));
+        assertEquals("Novo Nome", courseEntity.getName());
+        assertEquals("Categoria original", courseEntity.getCategory());
+        assertSame(instructor, courseEntity.getInstructor());
+        verify(courseRepository).save(courseEntity);
+        verify(userRepository, never()).findById(any());
     }
 
     @Test
@@ -63,7 +72,11 @@ class PatchCourseMetadataTest {
         when(userRepository.findById(instructorId)).thenReturn(Optional.of(instructor));
         when(courseRepository.save(any())).thenReturn(courseEntity);
 
-        assertEquals(CourseEntity.class, patchCourseMetadata.execute(requestDTO, courseId).getClass());
+        assertSame(courseEntity, patchCourseMetadata.execute(requestDTO, courseId));
+        assertEquals("Novo Nome", courseEntity.getName());
+        assertEquals("Nova Categoria", courseEntity.getCategory());
+        assertSame(instructor, courseEntity.getInstructor());
+        verify(courseRepository).save(courseEntity);
     }
 
     @Test
@@ -71,7 +84,8 @@ class PatchCourseMetadataTest {
         UUID courseId = UUID.randomUUID();
         PatchCourseMetadataRequestDTO requestDTO = new PatchCourseMetadataRequestDTO("Novo Nome", "Nova Categoria", null);
 
-        assertThrows(RuntimeException.class, () -> patchCourseMetadata.execute(requestDTO, courseId));
+        assertThrows(CourseNotFoundException.class, () -> patchCourseMetadata.execute(requestDTO, courseId));
+        verify(courseRepository, never()).save(any());
     }
 
     @Test
