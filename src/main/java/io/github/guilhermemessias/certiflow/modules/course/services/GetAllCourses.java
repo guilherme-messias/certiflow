@@ -3,6 +3,8 @@ package io.github.guilhermemessias.certiflow.modules.course.services;
 import io.github.guilhermemessias.certiflow.modules.course.CourseEntity;
 import io.github.guilhermemessias.certiflow.modules.course.repositories.CourseRepository;
 import io.github.guilhermemessias.certiflow.modules.course.specifications.CourseSpecification;
+import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
+import io.github.guilhermemessias.certiflow.modules.user.enums.Role;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,11 +17,14 @@ public class GetAllCourses {
     private CourseRepository courseRepository;
 
     @EntityGraph(attributePaths = {"instructor"})
-    public Page<CourseEntity> execute(String name, String category, Pageable pageable) {
-        // metodo recupera user e confirma role dele
-        // com base na role, ele filtra os cursos que o user pode ver
+    public Page<CourseEntity> execute(String name, String category, Pageable pageable, UserEntity authenticatedUser) {
+        Boolean canAccessAllCourses;
 
-        Boolean canAccessAllCourses = true; // Simulação de verificação de permissão do usuário
+        if (authenticatedUser == null || authenticatedUser.getRole() == Role.ROLE_STUDENT) {
+            canAccessAllCourses = false;
+        } else {
+            canAccessAllCourses = true;
+        }
 
         CourseSpecification specification = new CourseSpecification(name, category, canAccessAllCourses);
         return courseRepository.findAll(specification, pageable);
