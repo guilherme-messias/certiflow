@@ -20,11 +20,7 @@ public class GetAllCourses {
     public Page<CourseEntity> execute(String name, String category, Pageable pageable, UserEntity authenticatedUser) {
         Boolean canAccessAllCourses;
 
-        if (authenticatedUser == null || authenticatedUser.getRole() == Role.ROLE_STUDENT) {
-            canAccessAllCourses = false;
-        } else {
-            canAccessAllCourses = true;
-        }
+        canAccessAllCourses = authenticatedUser != null && authenticatedUser.getRole() != Role.ROLE_STUDENT;
 
         CourseSpecification specification = new CourseSpecification(name, category, canAccessAllCourses);
         return courseRepository.findAll(specification, pageable);
