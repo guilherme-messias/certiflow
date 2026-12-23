@@ -1,19 +1,15 @@
 package io.github.guilhermemessias.certiflow.modules.user.services;
 
-import com.auth0.jwt.JWT;
-import com.auth0.jwt.algorithms.Algorithm;
 import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
 import io.github.guilhermemessias.certiflow.modules.user.dtos.request.AuthenticateUserRequestDTO;
 import io.github.guilhermemessias.certiflow.modules.user.dtos.response.AuthenticateUserResponseDTO;
 import io.github.guilhermemessias.certiflow.modules.user.repository.UserRepository;
+import io.github.guilhermemessias.certiflow.security.JwtService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.time.Instant;
 
 @Slf4j
 @Service
@@ -25,8 +21,8 @@ public class AuthenticateUser {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    @Value("${jwt.secret}")
-    private String jwtSecret;
+    @Autowired
+    private JwtService jwtService;
 
     public AuthenticateUserResponseDTO execute(AuthenticateUserRequestDTO authenticateUserRequestDTO) {
         log.debug("Authenticating user with email: {}", authenticateUserRequestDTO.email());
@@ -42,14 +38,9 @@ public class AuthenticateUser {
             throw new AccessDeniedException("User or password is incorrect");
         }
 
-        Algorithm algorithm = Algorithm.HMAC256(jwtSecret);
-        String accessToken = JWT.create()
-                .withIssuer("certiflow")
-                .withSubject(userEntity.getId().toString())
-                .withClaim("role", userEntity.getRole().name())
-                .withExpiresAt(Instant.now().plusSeconds(3600))
-                .sign(algorithm);
-        return new AuthenticateUserResponseDTO(accessToken, "Bearer", 3600L);
+        JwtService.TokenPair tokens = jwtService.generateTokens(userEntity);
+        return new AuthenticateUserResponseDTO(tokens.accessToken(), "Bearer",
+                JwtService.ACCESS_TOKEN_EXPIRATION_SECONDS, tokens.refreshToken());
         //TODO: Implement 2FA verification if enabled for the user
     }
 }
