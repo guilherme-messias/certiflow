@@ -2,7 +2,6 @@ package io.github.guilhermemessias.certiflow.modules.user.services;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
-import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import io.github.guilhermemessias.certiflow.modules.user.UserEntity;
 import io.github.guilhermemessias.certiflow.modules.user.dtos.request.AuthenticateUserRequestDTO;
@@ -13,6 +12,7 @@ import io.github.guilhermemessias.certiflow.security.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -67,10 +67,10 @@ class UserTokenGenerationTest {
         assertEquals(3600L, authentication.expiresIn());
         assertEquals("Bearer", refresh.tokenType());
         assertEquals(3600L, refresh.expiresIn());
-        assertToken(authentication.accessToken(), before, after, 3600);
-        assertToken(authentication.refreshToken(), before, after, 604800);
-        assertToken(refresh.accessToken(), before, after, 3600);
-        assertToken(refresh.refreshToken(), before, after, 604800);
+        assertToken(authentication.accessToken(), before, after, 3600, "access");
+        assertToken(authentication.refreshToken(), before, after, 604800, "refresh");
+        assertToken(refresh.accessToken(), before, after, 3600, "access");
+        assertToken(refresh.refreshToken(), before, after, 604800, "refresh");
         verify(jwtService, times(2)).generateTokens(user);
     }
 
@@ -86,18 +86,37 @@ class UserTokenGenerationTest {
 
     @Test
     void invalidRefreshTokenDoesNotGenerateTokens() {
-        assertThrows(JWTVerificationException.class,
+        assertThrows(BadCredentialsException.class,
                 () -> refreshUserToken.execute(new RefreshUserTokenRequestDTO("invalid")));
         verify(jwtService, never()).generateTokens(any());
     }
 
-    private void assertToken(String token, long before, long after, long lifetime) {
+    @Test
+    void accessTokenAndLegacyTokenCannotBeUsedForRefresh() {
+        String accessToken = jwtService.generateTokens(user).accessToken();
+        String legacyToken = JWT.create()
+                .withIssuer("certiflow")
+                .withSubject(user.getId().toString())
+                .withExpiresAt(Instant.now().plusSeconds(3600))
+                .sign(Algorithm.HMAC256(SECRET));
+        clearInvocations(jwtService);
+
+        assertThrows(BadCredentialsException.class,
+                () -> refreshUserToken.execute(new RefreshUserTokenRequestDTO(accessToken)));
+        assertThrows(BadCredentialsException.class,
+                () -> refreshUserToken.execute(new RefreshUserTokenRequestDTO(legacyToken)));
+        verify(jwtService, never()).generateTokens(any());
+        verifyNoInteractions(userRepository);
+    }
+
+    private void assertToken(String token, long before, long after, long lifetime, String tokenType) {
         DecodedJWT decoded = JWT.require(Algorithm.HMAC256(SECRET))
                 .withIssuer("certiflow")
                 .build()
                 .verify(token);
         assertEquals(user.getId().toString(), decoded.getSubject());
         assertEquals(user.getRole().name(), decoded.getClaim("role").asString());
+        assertEquals(tokenType, decoded.getClaim("token_type").asString());
         long expiration = decoded.getExpiresAt().toInstant().getEpochSecond();
         assertTrue(expiration >= before + lifetime && expiration <= after + lifetime);
     }

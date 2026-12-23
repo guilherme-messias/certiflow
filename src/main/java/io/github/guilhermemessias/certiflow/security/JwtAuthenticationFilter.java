@@ -49,6 +49,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String subject;
         try {
             subject = JWT.require(algorithm)
+                    .withIssuer("certiflow")
+                    .withClaim(JwtService.TOKEN_TYPE_CLAIM, JwtService.ACCESS_TOKEN_TYPE)
                     .build()
                     .verify(token)
                     .getSubject();
